@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "kg-completion-conflict-result-v1",
+  "title": "图谱补全与冲突标注 result.json 结构",
+  "type": "object",
+  "required": ["case_id", "status", "output_contract", "added_nodes", "added_edges", "conflicts", "existing", "uncertainty", "change_log"],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "来自输入 case.json 的 case_id，原样回填"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "partial", "failed"],
+      "description": "处理状态"
+    },
+    "output_contract": {
+      "type": "object",
+      "description": "声明本任务要求的输出字段及含义"
+    },
+    "added_nodes": {
+      "type": "array",
+      "description": "可新增的节点，均来自新材料原文且有证据",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type", "evidence", "source_id"],
+        "properties": {
+          "id": {"type": "string", "description": "新增节点唯一编号"},
+          "label": {"type": "string", "description": "节点名称，取自新材料原文"},
+          "type": {"type": "string", "description": "节点类型，沿用现有图谱词表"},
+          "evidence": {"type": "string", "description": "新材料原文句子原样引用"},
+          "source_id": {"type": "string", "description": "新材料标识"}
+        }
+      }
+    },
+    "added_edges": {
+      "type": "array",
+      "description": "可新增的边，方向与关系类型与新材料一致",
+      "items": {
+        "type": "object",
+        "required": ["id", "head", "relation", "tail", "evidence", "source_id"],
+        "properties": {
+          "id": {"type": "string", "description": "新增边唯一编号"},
+          "head": {"type": "string", "description": "头节点 id"},
+          "relation": {"type": "string", "description": "关系类型，沿用现有图谱词表"},
+          "tail": {"type": "string", "description": "尾节点 id"},
+          "direction": {"type": "string", "description": "头到尾的方向说明"},
+          "condition": {"type": "string", "description": "适用条件，新材料有则写"},
+          "evidence": {"type": "string", "description": "新材料原文句子原样引用"},
+          "source_id": {"type": "string", "description": "新材料标识"}
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "与现有图谱直接抵触的条目，逐条标出并给原因",
+      "items": {
+        "type": "object",
+        "required": ["entry", "conflicting_with", "conflict_type", "reason", "evidence_new", "evidence_existing"],
+        "properties": {
+          "entry": {"type": "string", "description": "新材料中的冲突条目"},
+          "conflicting_with": {"type": "string", "description": "现有图谱中与之冲突的条目"},
+          "conflict_type": {
+            "type": "string",
+            "enum": ["值矛盾", "方向矛盾", "条件矛盾", "属性矛盾"],
+            "description": "冲突类型"
+          },
+          "reason": {"type": "string", "description": "具体冲突原因，指出矛盾的值或方向"},
+          "evidence_new": {"type": "string", "description": "新材料证据"},
+          "evidence_existing": {"type": "string", "description": "现有图谱证据"}
+        }
+      }
+    },
+    "existing": {
+      "type": "array",
+      "items": {"type": "object"},
+      "description": "新材料中与现有图谱一致、无需新增的条目"
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {"type": "object"},
+      "description": "信息缺失或无法判定新增还是冲突的条目及原因"
+    },
+    "change_log": {
+      "type": "array",
+      "items": {"type": "object"},
+      "description": "关键取舍记录"
+    }
+  },
+  "examples": [
+    {
+      "case_id": "demo-17",
+      "status": "success",
+      "output_contract": {"added_nodes": "新增节点数组", "added_edges": "新增边数组", "conflicts": "冲突条目数组"},
+      "added_nodes": [
+        {"id": "N_new1", "label": "钛酸钡", "type": "material", "evidence": "本文采用钛酸钡作为衬底。", "source_id": "material-1"}
+      ],
+      "added_edges": [
+        {"id": "E_new1", "head": "N1", "relation": "使用", "tail": "N_new1", "direction": "N1 -> N_new1", "evidence": "本文方法使用钛酸钡衬底。", "source_id": "material-1"}
+      ],
+      "conflicts": [
+        {
+          "entry": "新材料称甲的效果优于乙",
+          "conflicting_with": "现有图谱边甲与乙为同等关系",
+          "conflict_type": "方向矛盾",
+          "reason": "新材料给出甲优于乙的对比方向，现有图谱记录甲与乙为并列同等关系，方向相反",
+          "evidence_new": "甲的效果优于乙。",
+          "evidence_existing": "甲与乙为同类方法。"
+        }
+      ],
+      "existing": [],
+      "uncertainty": [],
+      "change_log": []
+    }
+  ]
+}
